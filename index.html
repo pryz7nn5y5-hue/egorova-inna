@@ -89,4 +89,44 @@
 </div><p class="speaking-cta"><a class="button" href="mailto:egorovina@gmail.com?subject=Приглашение%20на%20выступление">Обсудить выступление</a></p>
 </div></section>
 <section id="speaking"><div class="wrap"><h2>Темы для интервью, статей и выступлений</h2><div class="speaking-grid"><article class="topic"><h3>Управление и решения</h3><ul><li>Почему руководитель отвечает за то, чем не управляет</li><li>Что решать первым, когда сроки и бюджет расходятся</li><li>Как проверить управленческое решение до того, как его начнут выполнять</li></ul></article><article class="topic"><h3>Лидерство и неформальная власть</h3><ul><li>Кто на самом деле принимает решения в компании</li><li>Почему команда перестаёт говорить руководителю о проблемах</li></ul></article><article class="topic"><h3>Переговоры и деловые связи</h3><ul><li>Как договариваться, если у сторон разные цели и разный вес</li><li>Почему одних специалистов рекомендуют, а о других забывают</li></ul></article><article class="topic"><h3>Рабочие конфликты и устойчивость</h3><ul><li>Как отличить жёсткую обратную связь от системного давления</li><li>Что делать, если на работе размываются границы ответственности</li></ul></article><article class="topic"><h3>Экономика проектов и недвижимость</h3><ul><li>Почему прибыльный на бумаге проект может остаться без денег</li><li>Что проверить перед покупкой недвижимости, кроме цены и документов</li></ul></article><article class="topic"><h3>Строительство и договоры</h3><ul><li>Кто платит за работы, которых не было в договоре</li><li>Что проверить до приёмки строительных работ</li><li>Где проект теряет деньги между чертежом, сметой и актом</li></ul></article></div><a class="button speaking-cta" href="#contact">Связаться по поводу публикации или выступления</a></div></section>
-<section id="contact"><div class="wrap"><p class="kicker">Контакты</p><h2>Связаться со мной</h2><p>По вопросам интервью, авторских колонок и выступлений.</p><div class="contact"><a class="button" href="mailto:egorovina@gmail.com">egorovina@gmail.com</a><a href="tel:+79175126067">8 917 512-60-67</a></div></div></section></main><footer><div class="wrap footer-row"><span>Инна Николаевна Егорова</span><a href="#top">К началу страницы</a></div></footer><script src="press.js" defer=""></script></body></html>
+<section id="contact"><div class="wrap"><p class="kicker">Контакты</p><h2>Связаться со мной</h2><p>По вопросам интервью, авторских колонок и выступлений.</p><div class="contact"><a class="button" href="mailto:egorovina@gmail.com">egorovina@gmail.com</a><a href="tel:+79175126067">8 917 512-60-67</a></div></div></section></main><footer><div class="wrap footer-row"><span>Инна Николаевна Егорова</span><a href="#top">К началу страницы</a></div></footer><script src="press.js" defer=""></script><script>
+(()=>{"use strict";
+const key="egorova-exclude-owner-v1", hash="331c57d6786078fc9fe5cb8edb9da0351260b46c6db7ffbd7276b9189d3edacb";
+const m=location.hash.match(/^#exclude-own-views=([\w-]{20,50})$/);
+if(m){
+  history.replaceState(null,"",location.pathname+location.search);
+  (async()=>{
+    try{
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m[1]));
+      const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+      if(hex!==hash)return;
+      let ok=false;
+      try{localStorage.setItem(key,"1");ok=localStorage.getItem(key)==="1"}catch{}
+      const el=document.createElement("p");el.setAttribute("role","status");
+      el.textContent=ok?"Твои просмотры в этом браузере не учитываются.":"Браузер не дал сохранить настройку. Открой ссылку в обычной, не приватной вкладке.";
+      el.style.cssText="position:fixed;bottom:1rem;left:1rem;right:1rem;z-index:9999;margin:auto;max-width:35rem;padding:12px;background:#18242e;color:#fff;text-align:center;border-radius:8px";
+      document.body.append(el);
+      setTimeout(()=>el.remove(),7000);
+    }catch{}
+  })();
+  return;
+}
+try{if(localStorage.getItem(key)==="1")return}catch{}
+if(navigator.webdriver||location.origin!=="https://egorova-inna.ru")return;
+const send=()=>{
+ if(document.visibilityState!=="visible")return;
+ document.removeEventListener("visibilitychange",send);
+ let source="direct";
+ const group=s=>/^(telegram|tg|t\.me)$/.test(s)?"telegram":/^(vk|vkontakte|vk\.com)$/.test(s)?"vk":/^(email|newsletter|mail)$/.test(s)?"email":/^(search|google|yandex|bing)$/.test(s)?"search":/^(social|youtube|facebook|instagram|linkedin|tiktok)$/.test(s)?"social":null;
+ const utm=new URL(location.href).searchParams.get("utm_source");
+ if(utm)source=group(utm.trim().toLowerCase())||"other";
+ else if(document.referrer)try{
+   const h=new URL(document.referrer).hostname.toLowerCase();
+   if(h!==location.hostname&&h!=="www.egorova-inna.ru")
+   source=/(^|\.)(t\.me|telegram\.org)$/.test(h)?"telegram":/(^|\.)(vk\.com|vk\.ru|vk\.me)$/.test(h)?"vk":/(^|\.)(mail\.ru|mail\.google\.com|outlook\.live\.com)$/.test(h)?"email":/(^|\.)(google\.[a-z.]+|ya\.ru|yandex\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(h)?"search":/(^|\.)(ok\.ru|instagram\.com|facebook\.com|youtube\.com|linkedin\.com|tiktok\.com)$/.test(h)?"social":"other";
+ }catch{}
+ fetch("https://egorova-view-counter.kvw2prbymd.chatgpt.site/view",{method:"POST",body:source,mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true,headers:{"Content-Type":"text/plain"}}).catch(()=>{});
+};
+if(document.visibilityState==="visible")send();else document.addEventListener("visibilitychange",send);
+})();
+</script></body></html>
