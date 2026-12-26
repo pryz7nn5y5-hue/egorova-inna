@@ -163,7 +163,7 @@
 </div><p class="speaking-cta"><a class="button" href="mailto:egorovina@gmail.com?subject=Speaking%20invitation">Discuss a speaking engagement</a></p>
 </div></section>
 <section id="speaking"><div class="wrap"><h2>Topics for interviews, articles and speaking engagements</h2><div class="speaking-grid"><article class="topic"><h3>Management and decision-making</h3><ul><li>Why managers are accountable for things they cannot control</li><li>What to prioritise when schedules and budgets diverge</li><li>How to validate a management decision before implementation</li></ul></article><article class="topic"><h3>Leadership and informal power</h3><ul><li>Who really makes decisions in an organisation</li><li>Why teams stop reporting problems to their leaders</li></ul></article><article class="topic"><h3>Negotiation and professional networks</h3><ul><li>How to negotiate when parties have different objectives and different leverage</li><li>Why some professionals are recommended while others are forgotten</li></ul></article><article class="topic"><h3>Workplace conflict and resilience</h3><ul><li>How to distinguish tough feedback from systematic pressure</li><li>What to do when responsibilities become blurred at work</li></ul></article><article class="topic"><h3>Project economics and real estate</h3><ul><li>Why a project that is profitable on paper can run out of cash</li><li>What to check before buying property beyond price and paperwork</li></ul></article><article class="topic"><h3>Construction and contracts</h3><ul><li>Who pays for work outside the original contract?</li><li>What to verify before accepting construction works</li><li>Where a project loses money between drawings, estimates and acceptance certificates</li></ul></article></div><a class="button speaking-cta" href="#contact">Get in touch about an article or speaking engagement</a></div></section>
-<section id="contact"><div class="wrap"><p class="kicker">Contact</p><h2>Get in touch</h2><p>For interviews, opinion pieces and speaking engagements.</p><div class="contact"><a class="button" href="mailto:egorovina@gmail.com">egorovina@gmail.com</a><a href="tel:+79175126067">+7 917 512-60-67</a></div></div></section></main><footer><div class="wrap footer-row"><span>Inna Nikolaevna Egorova</span><a href="#top">Back to top</a></div></footer><script src="/en/press.js" defer=""></script><script>
+<section id="contact"><div class="wrap"><p class="kicker">Contact</p><h2>Get in touch</h2><p>For interviews, opinion pieces and speaking engagements.</p><div class="contact"><a class="button" href="mailto:egorovina@gmail.com">egorovina@gmail.com</a><a href="tel:+79175126067">+7 917 512-60-67</a></div></div></section></main><footer><div class="wrap footer-row"><span>Inna Nikolaevna Egorova</span><a href="#top">Back to top</a></div><div class="wrap"><p class="small" style="margin:8px 0 0">This site uses aggregate view statistics: approximate location, device type and sections viewed. The counter does not store IP addresses, names or visitor identifiers.</p></div></footer><script src="/en/press.js" defer=""></script><script>
 (()=>{"use strict";
 const key="egorova-exclude-owner-v1", hash="331c57d6786078fc9fe5cb8edb9da0351260b46c6db7ffbd7276b9189d3edacb";
 const m=location.hash.match(/^#exclude-own-views=([\w-]{20,50})$/);
@@ -187,6 +187,36 @@ if(m){
 }
 try{if(localStorage.getItem(key)==="1")return}catch{}
 if(navigator.webdriver||location.origin!=="https://egorova-inna.ru")return;
+if(navigator.globalPrivacyControl===true||navigator.doNotTrack==="1")return;
+
+const endpoint="https://egorova-view-counter.kvw2prbymd.chatgpt.site";
+const record=(path,body)=>fetch(endpoint+path,{method:"POST",body,mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true,headers:{"Content-Type":"text/plain"}});
+const observeSections=()=>{
+ const allowed=new Set(["expertise","approach","vote","books","media","articles","press","collaboration","formats","speaking","contact"]);
+ const sections=Array.from(document.querySelectorAll("main section[id]")).filter(el=>allowed.has(el.id));
+ const seen=new Set(),since=new Map();let frame=0,timer=0;
+ function inspect(){
+   frame=0;clearTimeout(timer);
+   if(document.visibilityState!=="visible"){since.clear();return;}
+   try{if(localStorage.getItem(key)==="1")return}catch{}
+   const now=performance.now(),height=window.innerHeight||document.documentElement.clientHeight;
+   let waiting=false;
+   for(const el of sections){
+     if(seen.has(el.id))continue;
+     const r=el.getBoundingClientRect();
+     const visible=Math.max(0,Math.min(r.bottom,height)-Math.max(r.top,0));
+     if(r.height<=0||visible<Math.min(240,height*0.45,r.height*0.5)){since.delete(el.id);continue;}
+     if(!since.has(el.id))since.set(el.id,now);
+     if(now-since.get(el.id)>=1000){seen.add(el.id);since.delete(el.id);record("/section",el.id).catch(()=>{});}
+     else waiting=true;
+   }
+   if(waiting)timer=setTimeout(schedule,1050);
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(inspect);}
+ window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
+ document.addEventListener("visibilitychange",()=>{since.clear();schedule()});schedule();
+};
+
 const send=()=>{
  if(document.visibilityState!=="visible")return;
  document.removeEventListener("visibilitychange",send);
@@ -199,7 +229,7 @@ const send=()=>{
    if(h!==location.hostname&&h!=="www.egorova-inna.ru")
    source=/(^|\.)(t\.me|telegram\.org)$/.test(h)?"telegram":/(^|\.)(vk\.com|vk\.ru|vk\.me)$/.test(h)?"vk":/(^|\.)(mail\.ru|mail\.google\.com|outlook\.live\.com)$/.test(h)?"email":/(^|\.)(google\.[a-z.]+|ya\.ru|yandex\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(h)?"search":/(^|\.)(ok\.ru|instagram\.com|facebook\.com|youtube\.com|linkedin\.com|tiktok\.com)$/.test(h)?"social":"other";
  }catch{}
- fetch("https://egorova-view-counter.kvw2prbymd.chatgpt.site/view",{method:"POST",body:source,mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true,headers:{"Content-Type":"text/plain"}}).catch(()=>{});
+ record("/view","v2|"+source+"|en").then(response=>{if(response.ok)observeSections();}).catch(()=>{});
 };
 if(document.visibilityState==="visible")send();else document.addEventListener("visibilitychange",send);
 })();
